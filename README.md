@@ -11,8 +11,8 @@ A thread-safe, persistent **Token Bucket** rate limiter implemented in Go (`toke
 ## Project Structure
 ```text
 token-bucket-go/
-├── data/
-│   └── limiter_state.json    # Persisted rate limiter state snapshot
+├── data/                  # created at runtime on first Save
+│   └── limiter_state.json # Persisted rate limiter state snapshot
 ├── limiter/
 │   ├── bucket.go             # Core TokenBucket logic and RateLimiterManager
 │   ├── errors.go             # Sentinel and domain-specific errors
@@ -24,7 +24,7 @@ token-bucket-go/
 ```
 
 ## Prerequisites
-- **Go** (1.21 or newer) installed and configured in your `PATH`.
+- **Go** (1.27.4) installed and configured in your `PATH`.
 - Internet access on first build/run to download Go module dependencies (`gioui.org`).
 
 ## Setup
