@@ -6,13 +6,22 @@ A thread-safe, persistent **Token Bucket** rate limiter implemented in Go (`toke
 - **Token Bucket Algorithm**: Supports configurable capacity (`Capacity`) and refill rate (`RefillRate`), handles burst requests within bucket capacity, and calculates wait times when requests are rate-limited.
 - **Concurrent Multi-Bucket Management**: Manages multiple client/endpoint keys safely under concurrent access using mutex synchronization (`sync.Mutex` / `sync.RWMutex`).
 - **Atomic Persistence & Downtime Recovery**: Persists state to JSON (`data/limiter_state.json`) using temporary files, `fsync`, and atomic rename, then restores buckets while accounting for elapsed downtime.
-- **Real-Time GUI Control Panel**: Provides an interactive desktop UI (`main.go`) built with Gio (`gioui.org`) to create/update buckets, send single or burst requests, run a 32-goroutine stress test, manage keys, and save/load snapshots.
+- **Real-Time GUI Control Panel**: Provides an interactive desktop UI (`internal/ui`) built with Gio (`gioui.org`) to create/update buckets, send single or burst requests, run a 32-goroutine stress test, manage keys, and save/load snapshots.
 
 ## Project Structure
 ```text
 token-bucket-go/
-├── data/                  # created at runtime on first Save
-│   └── limiter_state.json # Persisted rate limiter state snapshot
+├── data/                     # created at runtime on first Save
+│   └── limiter_state.json    # Persisted rate limiter state snapshot
+├── internal/
+│   └── ui/                   # Gio-based GUI control panel
+│       ├── app.go            # Window event loop, Run(w), and input dispatch
+│       ├── handlers.go       # Button actions, 32-goroutine stress test, Save/Load
+│       ├── state.go          # UI state, event log, and status line
+│       ├── theme.go          # Color palette and theme
+│       ├── view.go           # Layout: cards, live metrics table, event log
+│       ├── viewmodel.go      # Metrics table rows and totals
+│       └── widgets.go        # Reusable UI components (cards, buttons, inputs)
 ├── limiter/
 │   ├── bucket.go             # Core TokenBucket logic and RateLimiterManager
 │   ├── errors.go             # Sentinel and domain-specific errors
@@ -20,38 +29,47 @@ token-bucket-go/
 │   └── persistence.go        # Atomic JSON save/load and downtime token recovery
 ├── go.mod                    # Go module definition (token-bucket-go)
 ├── go.sum                    # Dependency checksums
-└── main.go                   # Gio-based GUI control panel and live monitor
+├── main.go                   # Application entry point (delegates to ui.Run)
+└── rate-limiter.exe          # Windows build output (ignored by git)
 ```
 
 ## Prerequisites
 - **Go** (1.27.4) installed and configured in your `PATH`.
 - Internet access on first build/run to download Go module dependencies (`gioui.org`).
+- Optional (for `-race` on Windows): `CGO_ENABLED=1` with a C compiler (e.g., MinGW-w64 / GCC).
 
 ## Setup
 Download and tidy module dependencies from the project root (`token-bucket-go/`):
 
-```bash
+```powershell
 go mod tidy
 ```
 
 ## Running Tests
-Run the full test suite inside the `limiter` package (with the race detector enabled):
+Run the unit, concurrency, and persistence tests inside `limiter`:
 
-```bash
+```powershell
+go test -v ./limiter
+```
+
+With the race detector (requires CGO + C compiler):
+
+```powershell
 go test -v -race ./limiter
 ```
 
 ## Running the GUI Application
 Run directly from source:
 
-```bash
+```powershell
 go run .
 ```
 
-Or compile a standalone executable binary:
+Or compile a standalone Windows executable:
 
-```bash
-go build -o rate-limiter .
+```powershell
+go build -o rate-limiter.exe .
+.\rate-limiter.exe
 ```
 
 ## Default Configuration & Usage
